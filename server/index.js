@@ -2,6 +2,8 @@ import express from 'express';
 import session from 'express-session';
 import bcrypt from 'bcrypt';
 import { prisma } from './db.js';
+import documentsRouter from './documents.js';
+import chatRouter from './chat.js';
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -57,7 +59,6 @@ app.get('/api/health', async (req, res) => {
     });
   } catch (error) {
     console.error('Database connection failed:', error.message);
-
     res.status(503).json({
       status: 'error',
       message: 'Database connection failed',
@@ -77,9 +78,7 @@ app.post('/api/register', async (req, res) => {
   }
 
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({
-      error: 'Enter a valid email address.',
-    });
+    return res.status(400).json({ error: 'Enter a valid email address.' });
   }
 
   if (typeof password !== 'string' || password.length < 6) {
@@ -89,14 +88,11 @@ app.post('/api/register', async (req, res) => {
   }
 
   if (Buffer.byteLength(password, 'utf8') > 72) {
-    return res.status(400).json({
-      error: 'Your password is too long.',
-    });
+    return res.status(400).json({ error: 'Your password is too long.' });
   }
 
   try {
     const hash = await bcrypt.hash(password, 10);
-
     const user = await prisma.user.create({
       data: { name, email, password: hash },
     });
@@ -105,11 +101,8 @@ app.post('/api/register', async (req, res) => {
     res.status(201).json(publicUser(user));
   } catch (error) {
     if (error.code === 'P2002') {
-      return res.status(409).json({
-        error: 'Email already in use.',
-      });
+      return res.status(409).json({ error: 'Email already in use.' });
     }
-
     throw error;
   }
 });
@@ -118,26 +111,16 @@ app.post('/api/login', async (req, res) => {
   const { email: rawEmail, password } = req.body ?? {};
   const email = normalizeEmail(rawEmail);
 
-  if (
-    !email ||
-    email.length > 254 ||
-    typeof password !== 'string' ||
-    !password ||
-    Buffer.byteLength(password, 'utf8') > 72
-  ) {
-    return res.status(400).json({
-      error: 'Enter your email and password.',
-    });
+  if (!email || email.length > 254 ||
+      typeof password !== 'string' || !password ||
+      Buffer.byteLength(password, 'utf8') > 72) {
+    return res.status(400).json({ error: 'Enter your email and password.' });
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email },
-  });
+  const user = await prisma.user.findUnique({ where: { email } });
 
   if (!user || !(await bcrypt.compare(password, user.password))) {
-    return res.status(401).json({
-      error: 'Invalid email or password.',
-    });
+    return res.status(401).json({ error: 'Invalid email or password.' });
   }
 
   await startSession(req, user.id);
@@ -160,17 +143,18 @@ app.get('/api/me', async (req, res) => {
 app.post('/api/logout', (req, res, next) => {
   req.session.destroy((error) => {
     if (error) return next(error);
-
     res.clearCookie('docchat.sid', { path: '/' });
     res.json({ ok: true });
   });
 });
 
+app.use('/api', documentsRouter);
+app.use('/api', chatRouter);
+
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
 
   console.error('Request failed:', error.code || error.name);
-
   const status = error.status === 400 ? 400 : 500;
 
   res.status(status).json({
@@ -180,6 +164,12 @@ app.use((error, req, res, next) => {
   });
 });
 
-app.listen(port, () => {
+app.listen(port, (error) => {
+  if (error) {
+    console.error('Could not start server:', error.message);
+    process.exitCode = 1;
+    return;
+  }
   console.log('Server running on http://localhost:' + port);
 });
+

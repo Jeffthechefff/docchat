@@ -17,6 +17,9 @@
     "bcrypt": "^6.0.0",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
+    "multer": "^2.5.0",
+    "openai": "^7.69.0",
+    "pdf-parse": "^2.4.5",
     "prisma": "^6.19.3"
   }
 }

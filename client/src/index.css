@@ -8,7 +8,8 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
@@ -124,7 +125,9 @@ p {
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+textarea:focus-visible,
+.chat-log:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
@@ -242,4 +245,232 @@ button:disabled {
   .card {
     padding: 24px;
   }
+}
+
+.document-workspace {
+  display: grid;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.workspace-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.upload-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.upload-form label {
+  font-weight: 600;
+}
+
+.upload-form input[type="file"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 12px;
+  background: var(--background);
+  color: var(--text);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+.upload-form input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.upload-form button:disabled {
+  cursor: not-allowed;
+}
+
+.upload-form[aria-busy="true"] button:disabled {
+  cursor: wait;
+}
+
+.workspace-notice {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.document-list {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.document-list li {
+  min-width: 0;
+}
+
+.document-button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  background: var(--background);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.document-button.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.document-button small {
+  color: var(--muted);
+}
+
+.document-detail h3 {
+  max-width: 100%;
+  margin: 20px 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.text-preview {
+  min-width: 0;
+  margin-top: 20px;
+}
+
+.text-preview summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.text-preview pre {
+  width: 100%;
+  max-height: 320px;
+  margin: 16px 0 0;
+  padding: 16px;
+  overflow: auto;
+  background: var(--background);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .workspace-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.document-chat {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.document-chat h3 {
+  margin-top: 0;
+}
+
+.chat-document {
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+
+.chat-log {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-height: 150px;
+  max-height: 420px;
+  margin: 20px 0;
+  padding: 14px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+}
+
+.chat-message {
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+}
+
+.chat-message strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+}
+
+.chat-message p {
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+.chat-user {
+  margin-left: 24px;
+  border-left: 3px solid var(--accent);
+}
+
+.chat-assistant {
+  margin-right: 12px;
+}
+
+.chat-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.chat-form label {
+  font-weight: 600;
+}
+
+.chat-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 90px;
+  padding: 12px 14px;
+  resize: vertical;
+  background: var(--background);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  line-height: 1.6;
+}
+
+.chat-help,
+.card .chat-disclaimer {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.card .chat-disclaimer {
+  margin-top: 20px;
 }

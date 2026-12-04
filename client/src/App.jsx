@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import LoginForm from './components/LoginForm.jsx';
 import RegisterForm from './components/RegisterForm.jsx';
+import DocumentWorkspace from './components/DocumentWorkspace.jsx';
 
 function App() {
   const [dark, setDark] = useState(false);
@@ -29,6 +30,11 @@ function App() {
 
     loadUser();
     return () => { active = false; };
+  }, []);
+
+  const handleSessionExpired = useCallback(() => {
+    setUser(null);
+    setPageError('Please log in again to continue.');
   }, []);
 
   function handleLoggedIn(currentUser) {
@@ -80,19 +86,22 @@ function App() {
         {checkingSession ? (
           <p role="status">Loading your account...</p>
         ) : user ? (
-          <section className="card welcome-card" aria-labelledby="welcome-heading">
-            <span className="account-badge">Signed in</span>
-            <h2 id="welcome-heading">Welcome, {user.name}!</h2>
-            <p className="account-email">{user.email}</p>
-            <button
-              type="button"
-              className="theme-button"
-              disabled={loggingOut}
-              onClick={logout}
-            >
-              {loggingOut ? 'Logging out...' : 'Log out'}
-            </button>
-          </section>
+          <>
+            <section className="card welcome-card" aria-labelledby="welcome-heading">
+              <span className="account-badge">Signed in</span>
+              <h2 id="welcome-heading">Welcome, {user.name}!</h2>
+              <p className="account-email">{user.email}</p>
+              <button
+                type="button"
+                className="theme-button"
+                disabled={loggingOut}
+                onClick={logout}
+              >
+                {loggingOut ? 'Logging out...' : 'Log out'}
+              </button>
+            </section>
+            <DocumentWorkspace key={user.id} onSessionExpired={handleSessionExpired} />
+          </>
         ) : (
           <div className="card-grid">
             <section className="card auth-card" aria-labelledby="register-heading">
