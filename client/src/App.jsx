@@ -9,6 +9,7 @@ function App() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
   const [pageError, setPageError] = useState('');
+  const [registrationOpen, setRegistrationOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -18,7 +19,10 @@ function App() {
         const response = await fetch('/api/me', { credentials: 'include' });
         const data = await response.json();
         if (!response.ok) throw new Error('Account request failed');
-        if (active) setUser(data.user ?? null);
+        if (active) {
+          setUser(data.user ?? null);
+          setRegistrationOpen(data.registrationOpen === true);
+        }
       } catch {
         if (active) {
           setPageError('Unable to load your account. Please refresh and try again.');
@@ -107,7 +111,7 @@ function App() {
             <section className="card auth-card" aria-labelledby="register-heading">
               <h2 id="register-heading">Create an account</h2>
               <p>Start your document workspace.</p>
-              <RegisterForm onLoggedIn={handleLoggedIn} />
+              <RegisterForm onLoggedIn={handleLoggedIn} disabled={!registrationOpen} />
             </section>
 
             <section className="card auth-card" aria-labelledby="login-heading">

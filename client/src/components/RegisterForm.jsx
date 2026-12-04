@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-function RegisterForm({ onLoggedIn }) {
+function RegisterForm({ onLoggedIn, disabled = false }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -9,7 +9,7 @@ function RegisterForm({ onLoggedIn }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || disabled) return;
 
     setError('');
     setBusy(true);
@@ -45,7 +45,7 @@ function RegisterForm({ onLoggedIn }) {
 
   return (
     <form className="auth-form" onSubmit={handleSubmit} aria-busy={busy}>
-      <fieldset className="auth-fields" disabled={busy}>
+      <fieldset className="auth-fields" disabled={busy || disabled}>
         <legend className="sr-only">Registration details</legend>
 
         <label htmlFor="register-name">Name</label>
@@ -91,7 +91,11 @@ function RegisterForm({ onLoggedIn }) {
 
       {error && <p className="error-message" role="alert">{error}</p>}
 
-      <button className="primary-button" type="submit" disabled={busy}>
+      {disabled && (
+        <p role="note">Sign-up is closed for this educational demo. Log in with an existing account.</p>
+      )}
+
+      <button className="primary-button" type="submit" disabled={busy || disabled}>
         {busy ? 'Creating account...' : 'Create account'}
       </button>
     </form>

@@ -1,16 +1,33 @@
 import express from 'express';
 import session from 'express-session';
 import bcrypt from 'bcrypt';
+import path from 'node:path';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { prisma } from './db.js';
 import documentsRouter from './documents.js';
 import chatRouter from './chat.js';
+import { createSessionStore } from './session-store.js';
 
 const app = express();
 const port = process.env.PORT || 3000;
+const IS_PRODUCTION = process.env.APP_ENV === 'production';
+const REGISTRATION_OPEN = !IS_PRODUCTION;
+const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../client/dist');
+const clientIndex = path.join(clientDist, 'index.html');
 
 if (!process.env.SESSION_SECRET) {
   throw new Error('SESSION_SECRET is missing from server/.env.');
 }
+
+if (IS_PRODUCTION && !existsSync(clientIndex)) {
+  throw new Error('The frontend build is missing. Run npm run build from the project root before starting production.');
+}
+
+app.disable('x-powered-by');
+if (IS_PRODUCTION) app.set('trust proxy', 1);
+
+const sessionStore = await createSessionStore(prisma);
 
 app.use(express.json());
 
@@ -19,9 +36,12 @@ app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
+  store: sessionStore,
+  rolling: true,
   cookie: {
     httpOnly: true,
     sameSite: 'lax',
+    secure: 'auto',
     maxAge: 24 * 60 * 60 * 1000,
   },
 }));
@@ -67,6 +87,11 @@ app.get('/api/health', async (req, res) => {
 });
 
 app.post('/api/register', async (req, res) => {
+  if (!REGISTRATION_OPEN) {
+    return res.status(403).json({
+      error: 'Sign-up is disabled on this educational demo. Please use an existing account.',
+    });
+  }
   const { name: rawName, email: rawEmail, password } = req.body ?? {};
   const name = typeof rawName === 'string' ? rawName.trim() : '';
   const email = normalizeEmail(rawEmail);
@@ -129,7 +154,7 @@ app.post('/api/login', async (req, res) => {
 
 app.get('/api/me', async (req, res) => {
   if (!req.session.userId) {
-    return res.json({ user: null });
+    return res.json({ user: null, registrationOpen: REGISTRATION_OPEN });
   }
 
   const user = await prisma.user.findUnique({
@@ -137,7 +162,7 @@ app.get('/api/me', async (req, res) => {
     select: { id: true, name: true, email: true },
   });
 
-  res.json({ user });
+  res.json({ user, registrationOpen: REGISTRATION_OPEN });
 });
 
 app.post('/api/logout', (req, res, next) => {
@@ -150,6 +175,25 @@ app.post('/api/logout', (req, res, next) => {
 
 app.use('/api', documentsRouter);
 app.use('/api', chatRouter);
+
+// API mistakes must return JSON rather than the React HTML page.
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
+if (existsSync(clientIndex)) {
+  app.use(express.static(clientDist, { index: false }));
+  app.get('/{*page}', (req, res) => {
+    if (path.extname(req.path) || !req.accepts('html')) {
+      return res.status(404).send('Not found.');
+    }
+    res.sendFile(clientIndex);
+  });
+} else {
+  app.get('/', (req, res) => {
+    res.status(503).send('Frontend not built yet. During development, open the Local URL printed by Vite.');
+  });
+}
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
