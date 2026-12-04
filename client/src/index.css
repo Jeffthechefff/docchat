@@ -4,7 +4,12 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button,
+input {
+  font: inherit;
 }
 
 .light {
@@ -14,6 +19,10 @@ body {
   --text: #172337;
   --muted: #58677c;
   --border: #dce3ed;
+  --danger: #b42318;
+  --accent: #2563eb;
+  --badge-background: #e7f6ed;
+  --badge-text: #146338;
 }
 
 .dark {
@@ -23,6 +32,10 @@ body {
   --text: #f1f5fc;
   --muted: #b7c4d8;
   --border: #35455f;
+  --danger: #fda29b;
+  --accent: #60a5fa;
+  --badge-background: #153c2c;
+  --badge-text: #a5e4ba;
 }
 
 .app {
@@ -56,13 +69,19 @@ p {
   line-height: 1.6;
 }
 
+.app-header p {
+  margin-bottom: 0;
+}
+
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
 }
 
 .card {
+  min-width: 0;
   padding: 28px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -78,28 +97,149 @@ p {
   margin: 0;
 }
 
-.theme-button {
+.theme-button,
+.primary-button {
   padding: 12px 18px;
-  background: var(--surface);
-  color: var(--text);
   border: 1px solid var(--border);
   border-radius: 10px;
-  font: inherit;
   cursor: pointer;
 }
 
-.theme-button:focus-visible {
-  outline: 3px solid #3b82f6;
-  outline-offset: 4px;
+.theme-button {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.primary-button {
+  width: 100%;
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+  font-weight: 650;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.auth-form {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.auth-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.auth-fields label {
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.auth-fields input {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  background: var(--background);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.auth-fields input + label {
+  margin-top: 18px;
+}
+
+.auth-fields small {
+  margin-top: 8px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.error-message {
+  margin: 0;
+  color: var(--danger) !important;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.page-error {
+  margin-bottom: 24px;
+}
+
+.welcome-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 20px;
+}
+
+.welcome-card h2 {
+  max-width: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.account-email {
+  overflow-wrap: anywhere;
+}
+
+.account-badge {
+  padding: 6px 12px;
+  background: var(--badge-background);
+  color: var(--badge-text);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (max-width: 640px) {
+  .app {
+    padding: 28px 16px;
+  }
+
   .app-header {
     flex-direction: column;
     align-items: flex-start;
+    margin-bottom: 28px;
   }
 
   .card-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    padding: 24px;
   }
 }

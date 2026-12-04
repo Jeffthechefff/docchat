@@ -1,38 +1,60 @@
 import { useEffect, useState } from 'react';
-import ProjectCard from './components/ProjectCard.jsx';
+import LoginForm from './components/LoginForm.jsx';
+import RegisterForm from './components/RegisterForm.jsx';
 
 function App() {
   const [dark, setDark] = useState(false);
-  const [serverMessage, setServerMessage] = useState(
-    'Connecting to server...'
-  );
+  const [user, setUser] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [pageError, setPageError] = useState('');
 
   useEffect(() => {
     let active = true;
 
-    fetch('/api/health')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Server request failed');
-        }
-
-        return response.json();
-      })
-      .then((data) => {
+    async function loadUser() {
+      try {
+        const response = await fetch('/api/me', { credentials: 'include' });
+        const data = await response.json();
+        if (!response.ok) throw new Error('Account request failed');
+        if (active) setUser(data.user ?? null);
+      } catch {
         if (active) {
-          setServerMessage(data.message);
+          setPageError('Unable to load your account. Please refresh and try again.');
         }
-      })
-      .catch(() => {
-        if (active) {
-          setServerMessage('Unable to connect to the server.');
-        }
-      });
+      } finally {
+        if (active) setCheckingSession(false);
+      }
+    }
 
-    return () => {
-      active = false;
-    };
+    loadUser();
+    return () => { active = false; };
   }, []);
+
+  function handleLoggedIn(currentUser) {
+    setPageError('');
+    setUser(currentUser);
+  }
+
+  async function logout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    setPageError('');
+
+    try {
+      const response = await fetch('/api/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error('Logout failed');
+      setUser(null);
+    } catch {
+      setPageError('Unable to log out. Please try again.');
+    } finally {
+      setLoggingOut(false);
+    }
+  }
 
   return (
     <main className={dark ? 'app dark' : 'app light'}>
@@ -53,19 +75,39 @@ function App() {
           </button>
         </header>
 
-        <p role="status">{serverMessage}</p>
+        {pageError && <p className="error-message page-error" role="alert">{pageError}</p>}
 
-        <section className="card-grid" aria-label="DocChat features">
-          <ProjectCard
-            title="Upload documents"
-            description="Bring your PDF chapters or text notes."
-          />
+        {checkingSession ? (
+          <p role="status">Loading your account...</p>
+        ) : user ? (
+          <section className="card welcome-card" aria-labelledby="welcome-heading">
+            <span className="account-badge">Signed in</span>
+            <h2 id="welcome-heading">Welcome, {user.name}!</h2>
+            <p className="account-email">{user.email}</p>
+            <button
+              type="button"
+              className="theme-button"
+              disabled={loggingOut}
+              onClick={logout}
+            >
+              {loggingOut ? 'Logging out...' : 'Log out'}
+            </button>
+          </section>
+        ) : (
+          <div className="card-grid">
+            <section className="card auth-card" aria-labelledby="register-heading">
+              <h2 id="register-heading">Create an account</h2>
+              <p>Start your document workspace.</p>
+              <RegisterForm onLoggedIn={handleLoggedIn} />
+            </section>
 
-          <ProjectCard
-            title="Ask questions"
-            description="Get answers based on your uploaded material."
-          />
-        </section>
+            <section className="card auth-card" aria-labelledby="login-heading">
+              <h2 id="login-heading">Welcome back</h2>
+              <p>Log in to continue.</p>
+              <LoginForm onLoggedIn={handleLoggedIn} />
+            </section>
+          </div>
+        )}
       </div>
     </main>
   );
