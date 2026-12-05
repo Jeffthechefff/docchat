@@ -12,7 +12,7 @@ import { createSessionStore } from './session-store.js';
 const app = express();
 const port = process.env.PORT || 3000;
 const IS_PRODUCTION = process.env.APP_ENV === 'production';
-const REGISTRATION_OPEN = !IS_PRODUCTION;
+const REGISTRATION_OPEN = !IS_PRODUCTION || process.env.ALLOW_REGISTRATION === 'true';
 const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../client/dist');
 const clientIndex = path.join(clientDist, 'index.html');
 
